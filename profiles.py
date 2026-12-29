@@ -15,5 +15,5 @@ os.makedirs(OUT, exist_ok=True)
 save('machine', PRINTER, 'machine')
 for q, n in [('0.12', '0.12mm Fine @BBL X1C'), ('0.20', '0.20mm Standard @BBL X1C'), ('0.28', '0.28mm Extra Draft @BBL X1C')]:
     save('process', n, 'process_' + q)
-for m, n in [('PLA', 'Bambu PLA Basic'), ('PLA-CF', 'Bambu PLA-CF'), ('PETG', 'Bambu PETG Basic'), ('ABS', 'Bambu ABS'), ('TPU', 'Generic TPU')]:
+for m, n in [('PLA', 'Generic PLA'), ('PLA-CF', 'Bambu PLA-CF'), ('PETG', 'Bambu PETG Basic'), ('ABS', 'Bambu ABS'), ('TPU', 'Generic TPU')]:
     save('filament', n + ' @BBL X1C' if ('filament', n + ' @BBL X1C') in idx else n, 'filament_' + m)
