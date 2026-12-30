@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get an instant 3D printing quote – Qube3D</title>
+<meta name="description" content="Upload your STL, OBJ or STEP file, choose material, layer height and infill, and see your 3D printing price instantly. No signup needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=7n">
+<link rel="icon" type="image/png" href="img/logo-mark.png">
+<style>header .logo{display:flex;align-items:center}header .logo img{display:block;height:50px;width:auto}@media(max-width:1000px){header .logo img{height:34px}}</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="index.html"><img src="img/logo.png" alt="Qube3D Technologies LLP"></a>
+<nav id="mainnav"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="industries.html">Industries</a><a href="index.html#materials">Materials</a><a href="index.html#technology">Technology</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact Us</a></nav>
+<div class="hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Search PLA, FDM" aria-label="Search the site" autocomplete="off"><ul class="hs-list" role="listbox" hidden></ul></div>
+<a class="btn sm up2" href="quote.html">Upload Files <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4M4 16v4h16v-4"/></svg></a>
+<button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainnav">☰</button></div></header>
+
+<section class="s quote" id="quote"><div class="wrap"><div class="qhead"><div><h2 class="t">Upload your file and get a quote</h2><p class="sub">Your price updates as you change material, quality, infill and quantity.</p></div><button class="btn ghost sm" type="button" id="manualQuoteBtn">Request a manual quote</button></div>
+<div id="uploadMsg" class="alert hidden" role="status" style="background:var(--okbg);color:var(--ok);margin:0 0 14px"></div>
+ <div class="steps"><div>
+  <div class="card" id="dropArea"><h2><span class="n">1</span>Upload your 3D file</h2>
+   <input id="file" type="file" accept=".stl,.obj,.step,.stp" class="hidden" multiple>
+   <div id="oversize" class="alert bad hidden"><b>⚠ Your model is larger than our print size</b><div id="oversizeMsg" style="margin:4px 0 8px"></div><button class="btn sm" id="reviewBtn" type="button">Request review</button></div>
+   <div id="errbox" class="alert bad hidden"></div>
+   <div id="addErr" class="alert bad hidden" role="alert"></div>
+   <div id="fileinfo" class="hidden"><b id="fname"></b><span id="fdims"></span></div>
+   <div id="view" tabindex="0" aria-label="3D preview. Use the left and right arrow keys to switch between your files."><div id="vmsg"><div>Your model preview appears here.<br><a href="#" id="goDrop" class="golink">↑ Click here to choose your 3D file</a></div></div><button type="button" class="vnav prev hidden" id="vPrev" aria-label="Previous file">‹</button><button type="button" class="vnav next hidden" id="vNext" aria-label="Next file">›</button></div>
+   <div class="pager hidden" id="pager" role="navigation" aria-label="Uploaded files"><button type="button" class="pg arrow" id="pgPrev" aria-label="Previous file">‹</button><div class="pager-pages" id="pgPages"></div><button type="button" class="pg arrow" id="pgNext" aria-label="Next file">›</button><span class="pager-info" id="pgInfo"></span></div>
+   <p class="hint">Drag to rotate · Scroll to zoom · Upload up to 10 files, use ‹ › to switch between them.</p>
+   <div class="qbtns"><button class="btn ghost sm" type="button" id="pick">+ Add file</button><button class="btn ghost sm" type="button" id="newQuote">New Quote</button></div></div>
+   <p class="note" style="margin:6px 0 0;font-size:12.5px">Files you add here are saved on our server so we can prepare your quote.</p>
+  <div class="card"><h2><span class="n p">2</span>Customise your print</h2>
+   <div class="cust-wrap"><div class="cust-head" aria-hidden="true"><span>File name</span><span>Tech</span><span>Material</span><span>Colour</span><span>Quality</span><span>Infill</span><span>Qty</span><span>Price (excl. GST)</span><span></span></div>
+    <div id="custRows" class="cust-rows"></div></div>
+   <div class="cust-foot hidden" id="custFoot"><span id="custOf"></span><button type="button" class="btn ghost sm" id="applyAll">Apply selected row to all files</button></div>
+   <p class="tip" id="techNote" hidden style="margin-top:10px">Instant online quotes are available for FDM, MJF and SLS. For <b id="techName"></b>, please <a href="contact.html">contact us</a> for a quote.</p></div>
+  <details class="settings card">
+        <summary>Pricing settings (admin only)</summary>
+        <div class="sgrid">
+          <div><label>Printer profile</label><select id="s_printer"><option value="X1C/P1S">Bambu X1C / P1S</option><option value="A1">Bambu A1</option></select></div>
+          <div><label>Printing rate (₹/hr, incl. GST)</label><input id="s_rate" type="number" min="0" step="1"></div>
+          <div><label>Material charge (₹/g, incl. GST, optional)</label><input id="s_gram" type="number" min="0" step="0.1"></div>
+          <div><label>GST (%)</label><input id="s_gst" type="number" min="0" step="0.5"></div>
+          <div><label>Minimum order (₹, incl. GST)</label><input id="s_min" type="number" min="0"></div>
+          <div><label>Free shipping above (₹)</label><input id="s_free" type="number" min="0"></div>
+          <div><label>Shipping fee otherwise (₹)</label><input id="s_ship" type="number" min="0"></div>
+          <div><label>MJF price (₹ per cm³, incl. GST)</label><input id="s_mjf" type="number" min="0" step="1"></div>
+          <div><label>MJF minimum order (₹, incl. GST)</label><input id="s_mjfmin" type="number" min="0"></div>
+          <div><label>SLS price (₹ per cm³, incl. GST)</label><input id="s_sls" type="number" min="0" step="1"></div>
+          <div><label>SLS minimum order (₹, incl. GST)</label><input id="s_slsmin" type="number" min="0"></div>
+          <div><label>Free shipping above for MJF / SLS (₹)</label><input id="s_freemjf" type="number" min="0"></div>
+          <div><label>Max print hours before review</label><input id="s_maxh" type="number" min="1"></div>
+          <div><label>α – time multiplier (calibration)</label><input id="s_alpha" type="number" step="0.001" min="0.1"></div>
+          <div><label>β – start-up seconds per plate</label><input id="s_beta" type="number" step="1" min="0"></div>
+        </div>
+        <p class="note">α and β come from <code>estimator/calibrate.mjs</code> run on your Bambu Studio times. β defaults to 376 s (the "prepare" time Bambu Studio adds to every print). Settings are saved in this browser only; to make them permanent for all visitors, edit <code>DEFAULTS</code> in index.html.</p>
+        <button class="btn ghost" id="resetSettings" type="button" style="margin-top:8px">Reset to defaults</button>
+      </details>
+ </div>
+ <aside><div class="card" style="position:sticky;top:76px"><h2><span class="n g">3</span>Your quote</h2>
+  <div id="badge"></div>
+  <div id="qlines" class="qlines hidden" aria-label="Files in this quote"></div>
+  <div class="q"><span>Order ID</span><span id="o_id">–</span></div>
+  <div class="q"><span>Lead time</span><span id="o_lead" title="Printing and dispatch time. Courier time is extra.">–</span></div>
+  <div class="q"><span>Printing time</span><span id="o_time" title="Total machine time for all files and copies">–</span></div>
+  <style>.q[hidden],#supBox[hidden]{display:none}#supBox label,#supBox label span,#supBox b{color:#fff}</style>
+  <div class="supbox" id="supBox" hidden style="border:1px solid #d9d6ee;border-radius:10px;padding:8px 10px;margin:4px 0 8px;font-size:14px">
+   <label style="display:flex;justify-content:space-between;gap:8px;margin:0 0 4px"><span><input type="radio" name="sup" value="no" style="width:auto"> Without support</span><b id="t_plain">–</b></label>
+   <label style="display:flex;justify-content:space-between;gap:8px;margin:0"><span><input type="radio" name="sup" value="yes" style="width:auto" checked> With support</span><b id="t_sup">–</b></label></div>
+  <div class="q"><span>Weight</span><span id="o_weight" title="Total material used for all files and copies">–</span></div>
+  <div class="q" id="rowVol" hidden><span>Part volume (MJF / SLS)</span><span id="o_vol">–</span></div>
+  <div class="q"><span>Price</span><span id="o_price">–</span></div>
+  <div class="q"><span id="l_gst">GST (18%)</span><span id="o_gst">–</span></div>
+  <div class="q"><span>Shipping</span><span id="o_ship">–</span></div>
+  <div class="notes" id="notesBox"><button type="button" class="nhead" id="notesToggle" aria-expanded="false" aria-controls="notesPanel"><span>Notes (optional)</span><span class="nbadge hidden" id="notesBadge">Added</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="npanel" id="notesPanel" hidden><textarea aria-label="Notes (optional)" id="orderNotes" rows="5" maxlength="1500" placeholder="Tell us anything we should know: colour or finish, strength needs, deadline, how you will use the part, special instructions. Around 50 words or more helps us get it right."></textarea><div class="tip" id="notesCount">0 / 50 words</div></div></div>
+  <div class="q total"><span>Total</span><span id="o_total">–</span></div>
+  <div id="plates" class="tip"></div><div id="lowwarn" class="alert hidden"></div>
+  <button class="btn green" id="checkoutBtn" style="width:100%;margin-top:12px" disabled>Express checkout</button>
+  <div class="tip" id="tipBreak"></div></div></aside></div></div></section>
+
+<footer id="footer">
+<div class="ftop"><div class="wrap"><div><h3>Qube3D Technologies LLP</h3><p>Precision, printed. A 3D printing and additive manufacturing service. Upload your STL, OBJ or STEP file for an instant quote and delivery across India.</p></div>
+<div class="fcontact"><a href="tel:+917094990033"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span><small>Call Us</small><b>+91 7094 99 00 33</b></span></a><a href="https://wa.me/917094990033" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 21l1.6-4.8A8.5 8.5 0 1112 20.5a8.500 8.500 0 01-4-1L3 21z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .8c-1-.4-2-1.400-2.400-2.400l.8-1-1-2L9 9z"/></svg><span><small>WhatsApp</small><b>Chat Now</b></span></a><a href="mailto:info@qube3d.in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><small>Email</small><b>info@qube3d.in</b></span></a><a href="mailto:print@qube3d.in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><small>Email</small><b>print@qube3d.in</b></span></a></div></div></div>
+<div class="fmain"><div class="wrap">
+<div><h4>Important links</h4><a href="about.html">About Us</a><a href="quote.html">Upload Files</a><a href="index.html#materials">Materials</a><a href="index.html#technology">Technology</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact Us</a></div>
+<div><h4>Quick links</h4><a href="index.html#how">How it works</a><a href="index.html#faq">FAQ</a><a href="quote.html">Get a quote</a><a href="contact.html">Bulk orders</a></div>
+<div><h4>Policies</h4><a href="#">Privacy policy</a><a href="#">Terms &amp; conditions</a><a href="#">Shipping policy</a><a href="returns-refund.html">Return &amp; Refund policy</a></div>
+<div><h4>Subscribe</h4><p>Get the latest news from Qube3D</p>
+<form class="fsub" id="subf" name="subscribe" method="POST" data-netlify="true"><input type="hidden" name="form-name" value="subscribe"><input type="email" name="email" placeholder="Enter your email*" aria-label="Email address" required autocomplete="email"><button class="btn" type="submit">Submit</button><p class="msg ok hidden" id="subok">Thanks for subscribing!</p><p class="msg bad hidden" id="subbad">Could not subscribe. Please try again.</p></form>
+<p style="margin-top:16px">Follow Us</p><div class="fsoc"><a href="#" aria-label="Facebook" style="background:#1877f2"><svg viewBox="0 0 320 512" fill="currentColor" aria-hidden="true"><path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"/></svg></a><a href="#" aria-label="Instagram" style="background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a><a href="#" aria-label="YouTube" style="background:#ff0000"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></div></div>
+</div></div>
+<div class="cp"><div class="wrap">© 2026 Qube3D Technologies LLP. All rights reserved.</div></div></footer>
+<nav class="bnav" aria-label="Quick navigation">
+<a href="index.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></i>Home</a><a href="index.html#materials"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></i>Materials</a><a href="quote.html" class="cta on"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4M4 16v4h16v-4"/></svg></i>Quote</a><a href="gallery.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01"/></svg></i>Gallery</a><a href="contact.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></i>Contact</a>
+</nav>
+<script>
+(()=>{const b=document.getElementById('burger'),n=document.getElementById('mainnav');
+const set=o=>{n.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'✕':'☰';b.setAttribute('aria-label',o?'Close menu':'Open menu')};
+b.onclick=()=>set(!n.classList.contains('open'));n.querySelectorAll('a').forEach(a=>a.onclick=()=>set(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});})();
+
+</script>
+
+<!-- Request review -->
+<div class="modal hidden" id="reviewModal"><div class="box">
+  <h2 style="margin-top:0">Request manual quote</h2>
+  <p class="note" style="margin-top:0">We'll check your model by hand and send you a firm price.</p>
+  <form id="reviewForm">
+    <div><label>Name</label><input type="text" name="name" required></div>
+    <div><label>Phone number</label><input type="tel" name="phone" required></div>
+    <div><label>Email ID</label><input type="email" name="email" required></div>
+    <div><label for="rv_file">Attach file <span class="opt">(optional)</span></label><input id="rv_file" name="attachment" type="file" multiple></div>
+    <div style="display:flex;gap:8px"><button class="btn" type="submit">Submit</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+    <div id="reviewDone" class="alert hidden" style="background:var(--okbg);color:var(--ok)">Thanks! We'll contact you shortly.</div>
+  </form>
+</div></div>
+
+<!-- Checkout -->
+<div class="modal hidden" id="coModal"><div class="box cobox">
+  <h2 style="margin-top:0">Checkout</h2>
+  <div class="co-grid"><div class="co-main">
+  <div id="coStep1">
+    <div id="coNotesWrap" class="hidden" style="margin-bottom:12px"><label>Your order notes</label><p id="coNotes" style="margin:4px 0 0;font-size:13.5px;color:var(--muted);white-space:pre-wrap"></p></div>
+    <form id="coForm">
+      <h3 class="cosec">Shipping address</h3>
+      <div><label for="s_name">Full name</label><input id="s_name" name="shipping_name" type="text" autocomplete="shipping name"></div>
+      <div><label for="s_company">Company name</label><input id="s_company" name="shipping_company" type="text" autocomplete="shipping organization"></div>
+      <div class="row"><div><label for="s_phone">Phone number</label><input id="s_phone" name="phone" type="tel" required autocomplete="shipping tel"></div><div><label for="s_email">Email ID</label><input id="s_email" name="email" type="email" required autocomplete="shipping email"></div></div>
+      <div><label for="s_addr">Address (house no, street, area)</label><input id="s_addr" name="shipping_address" type="text" autocomplete="shipping street-address"></div>
+      <div class="row"><div><label for="s_city">City</label><input id="s_city" name="shipping_city" type="text" autocomplete="shipping address-level2"></div><div><label for="s_state">State</label><input id="s_state" name="shipping_state" type="text" autocomplete="shipping address-level1"></div><div><label for="s_pin">PIN code</label><input id="s_pin" name="shipping_pin" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="shipping postal-code"></div></div>
+      <h3 class="cosec">Billing address</h3>
+      <label class="chk" for="billSame"><input type="checkbox" id="billSame" name="bill_same" checked><span>Same as shipping address</span></label>
+      <div id="billFields" class="shipf" hidden>
+        <div><label for="b_name">Full name</label><input id="b_name" name="billing_name" type="text" autocomplete="billing name"></div>
+        <div><label for="b_company">Company name</label><input id="b_company" name="billing_company" type="text" autocomplete="billing organization"></div>
+        <div class="row"><div><label for="b_phone">Phone number</label><input id="b_phone" name="billing_phone" type="tel" autocomplete="billing tel"></div><div><label for="b_email">Email ID</label><input id="b_email" name="billing_email" type="email" autocomplete="billing email"></div></div>
+        <div><label for="b_addr">Address (house no, street, area)</label><input id="b_addr" name="billing_address" type="text" autocomplete="billing street-address"></div>
+        <div class="row"><div><label for="b_city">City</label><input id="b_city" name="billing_city" type="text" autocomplete="billing address-level2"></div><div><label for="b_state">State</label><input id="b_state" name="billing_state" type="text" autocomplete="billing address-level1"></div><div><label for="b_pin">PIN code</label><input id="b_pin" name="billing_pin" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="billing postal-code"></div></div>
+      </div>
+      <div><label for="b_gst">GST number <span class="opt">(if required)</span></label><input id="b_gst" name="gst" type="text" maxlength="15" pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z]Z[0-9A-Za-z]" title="15-character GSTIN, e.g. 22AAAAA0000A1Z5" autocomplete="off" style="text-transform:uppercase"></div>
+      <div style="display:flex;gap:8px"><button class="btn" type="submit">Place order</button><button class="btn ghost" type="button" data-close>✕ Close</button></div>
+    </form>
+  </div>
+  <div id="coStep2" class="hidden">
+    <div class="alert" id="coResult"></div>
+    <a class="btn" href="track.php">Track order</a>
+  </div>
+  </div>
+  <aside class="co-sum" aria-label="Order summary"><h3>Order summary</h3>
+    <div class="cs-row"><span>Order ID</span><b id="co_id">–</b></div>
+    <div class="cs-row"><span>Lead time</span><span id="co_lead">–</span></div>
+    <div class="cs-row total"><span>Total (incl. GST)</span><span id="co_total">–</span></div>
+    <p class="cs-note">Total includes GST and shipping. Final amount is confirmed at payment.</p>
+  </aside></div>
+</div></div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{const box=document.getElementById('view'),msg=document.getElementById('vmsg'),vm0=msg.innerHTML;let R,S,C,M,rx=.284,ry=0,D=455,/* empty bed: straight-on view of the whole bed and all three axes */ok=!!window.THREE;
+if(ok){R=new THREE.WebGLRenderer({antialias:true,alpha:true});box.appendChild(R.domElement);S=new THREE.Scene();C=new THREE.PerspectiveCamera(40,1,.1,9999);
+S.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.95));const d=new THREE.DirectionalLight(0xffffff,.6);d.position.set(1,2,3);S.add(d);}
+/* grid with X, Y, Z arrows along its front-left corner. Printer axes: X = right, Y = back, Z = up */
+let G,KEY,M0=0;
+if(ok){G=new THREE.Group();S.add(G);G.add(new THREE.GridHelper(300,30,0x94a3b8,0xcbd5e1));
+const O=new THREE.Vector3(-150,0,150);
+for(const[n,col,v]of[['X axis','#dc2626',[1,0,0]],['Y axis','#16a34a',[0,0,-1]],['Z axis','#2563eb',[0,1,0]]]){const dir=new THREE.Vector3(...v);G.add(new THREE.ArrowHelper(dir,O,60,col,12,7));
+const cv=document.createElement('canvas');cv.width=256;cv.height=64;const x=cv.getContext('2d');x.font='bold 38px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.strokeStyle='#fff';x.strokeText(n,128,34);x.fillStyle=col;x.fillText(n,128,34);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.position.copy(dir).multiplyScalar(n[0]==='Z'?72:82).add(O);sp.scale.set(56,14,1);G.add(sp);}
+KEY=document.createElement('div');KEY.innerHTML='<b style="color:#dc2626">X</b> Left → Right<br><b style="color:#16a34a">Y</b> Front → Back<br><b style="color:#2563eb">Z</b> Bottom → Top';
+KEY.style.cssText='position:absolute;right:10px;bottom:10px;font-size:12px;line-height:1.6;background:#fffd;border:1px solid #e5e7eb;border-radius:8px;padding:6px 10px;pointer-events:none;text-align:left';
+box.style.position='relative';box.appendChild(KEY);}
+function draw(){if(!ok)return;const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);R.setPixelRatio(devicePixelRatio);C.aspect=w/h;C.updateProjectionMatrix();
+C.position.set(D*Math.sin(ry)*Math.cos(rx),D*Math.sin(rx),D*Math.cos(ry)*Math.cos(rx));C.lookAt(0,D*.12,0);/* size the grid to the model and screen shape so the corner stays in view */
+G.scale.setScalar(Math.max(.25,Math.min(2,(M?M.userData.d:441)/441))*Math.max(.5,Math.min(1,C.aspect/2)));
+KEY.style.display=M?'block':'none';R.render(S,C);}
+function parse(buf,name){if(/\.(stl|step|stp)$/i.test(name)){const dv=new DataView(buf),n=dv.getUint32(80,true);if(84+n*50===buf.byteLength){const p=new Float32Array(n*9);for(let i=0;i<n;i++)for(let k=0;k<9;k++)p[i*9+k]=dv.getFloat32(84+i*50+12+k*4,true);return p;}
+const t=new TextDecoder().decode(buf),a=[];for(const m of t.matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g))a.push(+m[1],+m[2],+m[3]);return new Float32Array(a);}
+if(/\.obj$/i.test(name)){const v=[],a=[];for(const l of new TextDecoder().decode(buf).split('\n')){const s=l.trim().split(/\s+/);if(s[0]==='v')v.push(s.slice(1,4).map(Number));else if(s[0]==='f'){const ix=s.slice(1).map(x=>{let i=parseInt(x);return i<0?v.length+i:i-1});for(let i=1;i<ix.length-1;i++)for(const j of[ix[0],ix[i],ix[i+1]])a.push(...v[j]);}}return new Float32Array(a);}return null;}
+const MAT=ok?new THREE.MeshStandardMaterial({color:0x9aa4b2,roughness:.6}):null;
+/* show one uploaded file (f = {buffer,name}); the built geometry is cached on f so switching pages is instant */
+function show(f){if(!ok||!f)return;if(M){S.remove(M);M=null;}
+if(f.geom===undefined){let p;try{p=parse(f.buffer,f.name)}catch(e){}
+if(!p||!p.length){f.geom=null;}else{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();g.computeBoundingBox();
+const b=g.boundingBox,c=b.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-b.min.z);g.rotateX(-Math.PI/2);const s=b.getSize(new THREE.Vector3());f.geom=g;f.geomD=Math.max(s.x,s.y,s.z)*2.6;}}
+if(!f.geom){msg.textContent='Preview is available for STL and OBJ files. Your quote still works.';msg.style.display='grid';draw();return;}
+if(!M0){rx=.5;ry=.7;M0=1;}/* first model: angled view */M=new THREE.Mesh(f.geom,MAT);M.userData.d=f.geomD;S.add(M);D=f.geomD;msg.style.display='none';draw();}
+window.pqShow=show;
+window.pqClearModel=()=>{if(M){S.remove(M);M=null}msg.innerHTML=vm0;msg.style.display='grid';rx=.284;ry=0;D=455;M0=0;draw()};
+window.pqDropGeom=f=>{if(f.geom)f.geom.dispose();f.geom=undefined};
+document.getElementById('pick').onclick=()=>document.getElementById('file').click();
+let dn=0,px,py;box.onpointerdown=e=>{if(e.target.closest&&e.target.closest('.vnav'))return;dn=1;px=e.clientX;py=e.clientY;box.setPointerCapture(e.pointerId)};box.onpointerup=()=>dn=0;
+box.onpointermove=e=>{if(!dn)return;ry-=(e.clientX-px)*.01;rx=Math.max(-.2,Math.min(1.5,rx+(e.clientY-py)*.01));px=e.clientX;py=e.clientY;draw()};
+box.addEventListener('wheel',e=>{e.preventDefault();D*=e.deltaY>0?1.1:.9;draw()},{passive:false});addEventListener('resize',draw);draw();})();
+</script>
+<script type="module">
+/* ---------------------------------------------------------------------------------------
+   Qube3D – quote page wired to the print-time estimator (implementation plan v1.0).
+   Time source, best first: geometry estimator (STL/OBJ/STEP).
+   --------------------------------------------------------------------------------------- */
+const DEFAULTS = {
+  printer: 'X1C/P1S',
+  ratePerHour: 150,        // ₹/hr incl. GST   ← replace with your current rate
+  ratePerGram: 0,          // ₹/g incl. GST (optional)
+  gstPercent: 18,
+  minOrder: 99,            // ← replace with your current minimum order
+  freeShippingFrom: 1000,  // free shipping when the order price BEFORE GST is ABOVE this (₹)
+  shippingFee: 200,        // shipping fee for every technology when the price before GST is not above the free-shipping limit
+  mjfRatePerCm3: 50,       // MJF price = part volume (cm³) × this (₹, incl. GST)
+  mjfMinOrder: 1500,       // minimum order value for MJF (₹, incl. GST)
+  slsRatePerCm3: 50,       // SLS price = part volume (cm³) × this (₹, incl. GST)  ← confirm your SLS rate
+  slsMinOrder: 1500,       // minimum order value for SLS (₹, incl. GST)  ← confirm
+  freeShippingFromMjf: 2000, // free shipping above this (₹, before GST) when the order has an MJF or SLS part
+  maxHours: 72,
+  roundTo: 1,
+  alpha: 1.0,              // from calibrate.mjs
+  beta: 376,               // Bambu Studio adds ≈ 6 min 16 s "prepare" time to every print
+};
+const KEY = 'printquick.settings.v3';
+let S = { ...DEFAULTS };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+
+const $ = id => document.getElementById(id);
+const fields = { s_printer:'printer', s_rate:'ratePerHour', s_gram:'ratePerGram', s_gst:'gstPercent', s_min:'minOrder',
+                 s_free:'freeShippingFrom', s_ship:'shippingFee', s_mjf:'mjfRatePerCm3', s_mjfmin:'mjfMinOrder', s_sls:'slsRatePerCm3', s_slsmin:'slsMinOrder', s_freemjf:'freeShippingFromMjf', s_maxh:'maxHours', s_alpha:'alpha', s_beta:'beta' };
+function loadSettingsToForm() { for (const [id, k] of Object.entries(fields)) $(id).value = S[k]; }
+function readSettings() {
+  for (const [id, k] of Object.entries(fields)) { const v = $(id).value; S[k] = id === 's_printer' ? v : (v === '' || isNaN(+v) ? DEFAULTS[k] : +v); }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+loadSettingsToForm();
+
+/* ---- files (up to 10 per quote), worker & per-file state ---- */
+const MAX_FILES = 10, MAX_MB = 100;
+const worker = new Worker(new URL('./estimator/estimator.worker.js', import.meta.url), { type: 'module' });
+let seq = 0, nextId = 1, files = [], cur = -1, orderId = null, custNote = '', custNoteT = 0;
+const curFile = () => files[cur] || null;
+const clampQty = v => Math.max(1, Math.min(500, parseInt(v, 10) || 1));
+const DEF = { tech: 'FDM', material: 'PLA', colour: 'Black', quality: '0.20', infill: '20', qty: '1' };
+const readForm = () => { const f = curFile(); return f ? { tech: f.tech, material: f.material, colour: f.colour, quality: f.quality, infill: f.infill, qty: f.qty } : { ...DEF }; };
+const setForm = () => {};
+const OPTS = {
+  tech: ['FDM', 'SLA', 'SLS', 'MJF'].map(v => [v, v]),
+  material: ['PLA', 'PLA-CF', 'PETG', 'ABS', 'TPU'].map(v => [v, v]),
+  colour: [['Black', '#111827'], ['White', '#f8fafc'], ['Grey', '#9ca3af'], ['Red', '#dc2626'], ['Blue', '#2563eb'], ['Green', '#16a34a'], ['Yellow', '#facc15'], ['Orange', '#f97316']].map(([v, h]) => [v, v, h]),
+  quality: [['0.28', 'Draft'], ['0.20', 'Standard'], ['0.12', 'High']],
+  infill: [['20', '20%'], ['50', '50%'], ['70', '70%'], ['100', '100%']]
+};
+/* MJF (Multi Jet Fusion) and SLS (Selective Laser Sintering): nylon only, one colour, priced by part volume */
+const MJF_OPTS = {
+  material: [['Nylon PA 12', 'Nylon PA 12'], ['Nylon PA 11', 'Nylon PA 11']],
+  colour: [['Matte Grey', 'Matte Grey', '#6b7280']],
+  quality: [['mjf', 'Default']],
+  infill: [['solid', 'Solid'], ['default', 'Default']]
+};
+const MJF_DEF = { material: 'Nylon PA 12', colour: 'Matte Grey', quality: 'mjf', infill: 'default' };
+const isVol = f => f.tech === 'MJF' || f.tech === 'SLS';   // MJF and SLS: nylon, priced by part volume
+const optsFor = tech => tech === 'MJF' || tech === 'SLS' ? MJF_OPTS : OPTS;
+const defsFor = tech => tech === 'MJF' || tech === 'SLS' ? MJF_DEF : DEF;
+const optHtml = list => list.map(o => '<option value="' + o[0] + '"' + (o[2] ? ' data-hex="' + o[2] + '"' : '') + '>' + o[1] + '</option>').join('');
+function normalizeFile(f) { const o = optsFor(f.tech), d = defsFor(f.tech); for (const k of ['material', 'colour', 'quality', 'infill']) if (!o[k].some(x => x[0] === f[k])) f[k] = d[k]; }
+const sel = k => '<select data-k="' + k + '">' + OPTS[k].map(o => '<option value="' + o[0] + '"' + (o[2] ? ' data-hex="' + o[2] + '"' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+const rowEls = new Map();
+function makeRow() {
+  const r = document.createElement('div'); r.className = 'cust-row'; r.setAttribute('role', 'group');
+  r.innerHTML = '<div class="c-name"><b class="c-no"></b><input class="r-name" type="text" readonly placeholder="No file yet" aria-label="Uploaded file name"></div>'
+    + sel('tech') + sel('material') + '<div class="c-colw"><i class="cdot"></i>' + sel('colour') + '</div>' + sel('quality') + sel('infill')
+    + '<div class="qstep"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><input data-k="qty" class="r-qty" type="number" min="1" max="500" value="1" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase quantity">+</button></div>'
+    + '<input class="r-price" type="text" readonly value="–" aria-live="polite" aria-label="Price">'
+    + '<button class="btn ghost del" type="button" aria-label="Delete this file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>';
+  return r;
+}
+function renderRows(o) {
+  const box = $('custRows'), n = files.length;
+  if (!n) {
+    if (!box.querySelector('.empty')) {
+      box.innerHTML = ''; rowEls.clear();
+      const r = makeRow(); r.classList.add('empty');
+      r.querySelectorAll('select,input[data-k],button').forEach(e => e.disabled = true);
+      r.querySelectorAll('select').forEach(e => { e.value = DEF[e.dataset.k]; });
+      r.querySelector('[data-k="qty"]').value = '1'; r.querySelector('.cdot').style.background = '#111827';
+      box.appendChild(r);
+    }
+    return;
+  }
+  const em = box.querySelector('.empty'); if (em) em.remove();
+  for (const [id, el] of rowEls) if (!files.some(x => x.id === id)) { el.remove(); rowEls.delete(id); }
+  files.forEach((f, i) => {
+    let r = rowEls.get(f.id);
+    if (!r) { r = makeRow(); r.dataset.id = f.id; rowEls.set(f.id, r); box.appendChild(r); }
+    r.classList.toggle('on', n > 1 && i === cur); r.classList.toggle('bad', f.status === 'bad'); r.classList.toggle('wait', f.status === 'wait');
+    r.setAttribute('aria-label', 'File ' + (i + 1) + ': ' + f.name);
+    normalizeFile(f);
+    const tk = isVol(f) ? 'NYLON' : 'FDM';
+    if (r.dataset.t !== tk) { const op = optsFor(f.tech); for (const k of ['material', 'colour', 'quality', 'infill']) r.querySelector('select[data-k="' + k + '"]').innerHTML = optHtml(op[k]); r.dataset.t = tk; }
+    const no = r.querySelector('.c-no'); no.textContent = i + 1; no.hidden = n < 2;
+    const nm = r.querySelector('.r-name'); nm.value = f.name; nm.title = f.name;
+    r.querySelectorAll('select[data-k]').forEach(e => { if (e.value !== f[e.dataset.k]) e.value = f[e.dataset.k]; });
+    const q = r.querySelector('[data-k="qty"]'); if (document.activeElement !== q && q.value !== String(f.qty)) q.value = f.qty;
+    const co = r.querySelector('[data-k="colour"]').selectedOptions[0]; if (co) r.querySelector('.cdot').style.background = co.dataset.hex;
+    r.querySelector('.r-price').value = f.result ? inr(fileBase(f, o)) : f.status === 'bad' ? '!' : '…';
+    r.querySelectorAll('select,input[data-k],button').forEach(e => e.disabled = false);
+  });
+  const non = [...new Set(files.filter(x => !['FDM', 'MJF', 'SLS'].includes(x.tech)).map(x => x.tech))];
+  $('techNote').hidden = !non.length; $('techName').textContent = non.join(', ');
+}
+/* MJF is priced by volume only, so the estimator just measures the mesh (FDM defaults, 1 copy) */
+const fileSettings = f => isVol(f) ? { printer: S.printer, quality: '0.20', material: 'PLA', infill: 0.2, quantity: 1, preferSlicedTime: false }
+  : { printer: S.printer, quality: f.quality, material: f.material, infill: +f.infill / 100, quantity: clampQty(f.qty) };
+
+/* Bambu Studio server slice: idhu kedaicha time + grams Bambu Studio number-ae; illana browser estimate */
+async function slicePart(f, s, support) {
+  const k = [s.quality, s.material, f.infill, support].join('|');
+  f.cuts = f.cuts || {};
+  f.cuts[k] = f.cuts[k] || (async () => {
+    const q = new URLSearchParams({ ext: /\.obj$/i.test(f.name) ? 'obj' : 'stl', quality: s.quality, material: s.material, infill: f.infill, support });
+    const r = await fetch('api/slice.php?' + q, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f.buffer });
+    const j = await r.json();
+    if (!r.ok || !(j.seconds > 0) || !(j.grams > 0)) throw new Error(j.error || 'slicer failed');
+    return j;
+  })().catch(e => { delete f.cuts[k]; throw e; });
+  return f.cuts[k];
+}
+async function useSlicer(f, est) {
+  const s = fileSettings(f);
+  if (isVol(f) || s.printer !== 'X1C/P1S') return est;
+  try {
+    const a = await slicePart(f, s, 0), b = await slicePart(f, s, 1);
+    return { ...est, source: 'bambu', confidence: 'exact', secondsPlain: a.seconds * s.quantity, secondsSupport: b.seconds * s.quantity,
+             gramsPlain: a.grams, gramsSupport: b.grams };
+  } catch (e) { console.warn('Bambu slicer unavailable, using estimate:', e.message); return est; }
+}
+
+worker.onmessage = async ({ data }) => {
+  const f = files.find(x => x.latest === data.id);
+  if (!f) return;                                   // stale answer, or the file was deleted meanwhile
+  if (data.ok) {
+    data.result = await useSlicer(f, data.result);
+    if (f.latest !== data.id || !files.includes(f)) return;
+  }
+  if (data.ok) { f.status = 'ok'; f.result = data.result; f.err = ''; f.over = false; }
+  else { f.status = 'bad'; f.result = null; f.err = data.error; f.over = /larger than build volume/i.test(data.error); }
+  render();
+};
+worker.onerror = e => {
+  files.forEach(f => { if (f.status === 'wait') { f.status = 'bad'; f.over = false; f.err = 'Could not analyse this file (' + (e.message || 'worker error') + '). Please request a review.'; } });
+  render();
+};
+function requestEstimate(f, withFile = false) {
+  if (!f) return;
+  f.status = 'wait'; f.needFile = f.needFile || withFile;
+  clearTimeout(f.t);
+  f.t = setTimeout(() => {
+    f.latest = ++seq;
+    const msg = { id: f.latest, key: f.key, settings: fileSettings(f), calibration: { alpha: S.alpha, beta: S.beta } };
+    if (f.needFile) { msg.file = { name: f.name, key: f.key, buffer: f.buffer.slice(0) }; f.needFile = false; }
+    worker.postMessage(msg, msg.file ? [msg.file.buffer] : []);
+  }, 150);
+  render();
+}
+
+/* ---- STEP → mesh ---- */
+function stepToStl(buffer) {
+  return new Promise((res, rej) => {
+    const w = new Worker(new URL('./estimator/step.worker.js', import.meta.url));
+    const done = (fn, v) => { w.terminate(); fn(v); };
+    w.onmessage = ({ data }) => data.error ? done(rej) : done(res, data.buffer);
+    w.onerror = () => done(rej);
+    w.postMessage(buffer, [buffer]);
+  });
+}
+
+/* ---- adding files ---- */
+const drop = $('dropArea'), input = $('file');
+let addErrT = 0;
+function showAddErr(lines) {
+  clearTimeout(addErrT);
+  $('addErr').textContent = lines.join('\n'); $('addErr').classList.toggle('hidden', !lines.length);
+  if (lines.length) addErrT = setTimeout(() => $('addErr').classList.add('hidden'), 9000);
+}
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); };
+input.onchange = () => { const l = [...input.files]; input.value = ''; addFiles(l); };
+
+async function addFiles(list) {
+  list = [...list]; if (!list.length) return;
+  const errs = [], ok = []; let skipped = 0;
+  for (const file of list) {
+    if (!/\.(stl|obj|step|stp)$/i.test(file.name)) { errs.push(file.name + ' – only STL, OBJ or STEP files are accepted.'); continue; }
+    if (file.size > MAX_MB * 1024 * 1024) { errs.push(file.name + ' – larger than ' + MAX_MB + ' MB.'); continue; }
+    if (files.length + ok.length >= MAX_FILES) { skipped++; continue; }
+    ok.push(file);
+  }
+  if (skipped) errs.push('You can upload up to ' + MAX_FILES + ' files in one quote. ' + skipped + (skipped > 1 ? ' files were' : ' file was') + ' not added.');
+  showAddErr(errs);
+  if (!ok.length) return;
+  const base = { ...readForm(), qty: '1' };            // new files start with the settings you are using now
+  const first = files.length, added = [];
+  for (const file of ok) {
+    if (files.length >= MAX_FILES) break;
+    const f = { id: nextId++, file, name: file.name, size: file.size, buffer: null, ...base,
+                result: null, status: 'wait', err: '', over: false, latest: 0, needFile: false, geom: undefined };
+    f.key = f.id + ':' + file.name + ':' + file.size;
+    f.buffer = await file.arrayBuffer();
+    if (/\.(step|stp)$/i.test(file.name)) {
+      if (window.pqToast) pqToast('Reading ' + file.name);
+      try { f.buffer = await stepToStl(f.buffer); }
+      catch (e) { errs.push(file.name + ' – could not read this STEP file.'); showAddErr(errs); continue; }
+    }
+    files.push(f); added.push(f);
+  }
+  if (!added.length) return;
+  cur = first; showCurrent();
+  added.forEach(f => requestEstimate(f, true));
+  if (window.pqToast) pqToast(added.length === 1 ? added[0].name : added.length + ' files');
+}
+
+/* ---- save the quote on the server (admin: All uploads, Unpaid) ---- */
+let draftCode = '', draftKey = '', draftSent = '', draftT, draftQ = Promise.resolve();
+const specList = () => { const o = orderCalc(); return files.map(f => [f.tech, f.material, f.colour, 'layer ' + f.quality, 'infill ' + f.infill + '%', 'qty ' + clampQty(f.qty)].concat(isVol(f) ? [] : ['support ' + (useSupport ? 'yes' : 'no')]).concat(f.result ? ['price ' + fileBase(f, o).toFixed(2)] : []).join(', ')); };
+const draftTotal = () => files.some(f => f.result) ? orderCalc().total.toFixed(2) : '0';
+function queueDraft() {
+  clearTimeout(draftT);
+  if (!files.length || files.some(f => f.status === 'wait')) return;
+  draftT = setTimeout(() => { draftQ = draftQ.then(saveDraft); }, 2000);
+}
+async function saveDraft(retry) {
+  if (!files.length || files.some(f => f.status === 'wait')) return;
+  const key = files.map(f => f.key).join('|'), specs = JSON.stringify(specList()), total = draftTotal();
+  if (key === draftKey && specs + total === draftSent) return;
+  if (!draftKey && specs + total === draftSent) return; /* just submitted */
+  const fd = new FormData();
+  fd.append('draft', draftCode); fd.append('specs', specs); fd.append('total', total);
+  if (key !== draftKey) files.forEach(f => fd.append('models[]', f.file, f.name));
+  try {
+    const r = await fetch('api/quote.php', { method: 'POST', body: fd });
+    if (r.status === 409 && retry !== true) { draftKey = ''; return saveDraft(true); }
+    if (!r.ok) return;
+    draftCode = (await r.json()).code; draftKey = key; draftSent = specs + total;
+  } catch (e) {} /* quoting keeps working if saving fails */
+}
+
+/* ---- pages (previous / next) ---- */
+function go(i) { if (i < 0 || i >= files.length || i === cur) return; cur = i; showCurrent(); }
+function showCurrent() {
+  const f = curFile();
+  if (f) { setForm(f); if (window.pqShow) pqShow(f); } else if (window.pqClearModel) pqClearModel();
+  render();
+}
+$('pgPrev').onclick = $('vPrev').onclick = () => go(cur - 1);
+$('pgNext').onclick = $('vNext').onclick = () => go(cur + 1);
+$('view').addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); } else if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
+});
+function renderPager() {
+  const n = files.length, multi = n > 1;
+  ['pager', 'vPrev', 'vNext'].forEach(id => $(id).classList.toggle('hidden', !multi));
+  if (!multi) return;
+  const box = $('pgPages'), hadFocus = box.contains(document.activeElement);
+  box.innerHTML = '';
+  files.forEach((f, i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'pg' + (i === cur ? ' on' : '') + (f.status === 'bad' ? ' err' : '') + (f.status === 'wait' ? ' wait' : '');
+    b.textContent = i + 1; b.title = f.name; b.setAttribute('aria-label', 'File ' + (i + 1) + ': ' + f.name);
+    if (i === cur) b.setAttribute('aria-current', 'page');
+    b.onclick = () => go(i); box.appendChild(b);
+  });
+  if (hadFocus && box.children[cur]) box.children[cur].focus();
+  $('pgPrev').disabled = $('vPrev').disabled = cur <= 0;
+  $('pgNext').disabled = $('vNext').disabled = cur >= n - 1;
+  $('pgInfo').textContent = 'File ' + (cur + 1) + ' of ' + n;
+}
+
+/* ---- removing files ---- */
+function discard(f) { clearTimeout(f.t); f.latest = 0; worker.postMessage({ drop: f.key }); if (window.pqDropGeom) pqDropGeom(f); }
+function removeFile(i) {
+  const f = files[i]; if (!f) return;
+  discard(f); files.splice(i, 1);
+  cur = files.length ? Math.min(i, files.length - 1) : -1;
+  if (!files.length) orderId = null;
+  $('uploadMsg').classList.add('hidden'); showAddErr([]); showCurrent();
+}
+function clearAll() { files.forEach(discard); files = []; cur = -1; orderId = null; draftCode = draftKey = draftSent = ''; input.value = ''; $('uploadMsg').classList.add('hidden'); showAddErr([]); showCurrent(); }
+$('newQuote').onclick = () => {
+  if (files.length > 1 && !confirm('Remove all ' + files.length + ' files and start a new quote?')) return;
+  clearAll(); drop.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+/* ---- pricing (plan §7), now over all files in the quote ---- */
+const inr = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const mjfVolume = f => (f.result && f.result.single && f.result.single.meshVolumeCm3) || 0;
+const volRate = f => f.tech === 'SLS' ? S.slsRatePerCm3 : S.mjfRatePerCm3;
+const fileCost = f => isVol(f) ? volRate(f) * mjfVolume(f) * clampQty(f.qty)
+  : S.ratePerHour * (f.result.seconds / 3600) + S.ratePerGram * f.result.gramsEach * clampQty(f.qty);
+let useSupport = true;
+document.querySelectorAll('input[name="sup"]').forEach(r => r.onchange = () => { useSupport = r.value === 'yes'; render(); });
+function applySupport() {
+  files.forEach(f => { const r = f.result; if (!r || r.secondsSupport === undefined) return;
+    r.seconds = useSupport ? r.secondsSupport : r.secondsPlain; r.gramsEach = useSupport ? r.gramsSupport : r.gramsPlain; });
+}
+function orderCalc() {
+  applySupport();
+  const ready = files.filter(f => f.result), fdm = ready.filter(f => !isVol(f)), mjf = ready.filter(f => f.tech === 'MJF'), sls = ready.filter(f => f.tech === 'SLS');
+  const hours = fdm.reduce((a, f) => a + f.result.seconds / 3600, 0);
+  const sum = l => l.reduce((a, f) => a + fileCost(f), 0);
+  const fdmCost = sum(fdm), mjfCost = sum(mjf), slsCost = sum(sls);
+  const printing = fdmCost + mjfCost + slsCost;
+  const fdmMinApplied = fdm.length > 0 && fdmCost < S.minOrder;
+  const mjfMinApplied = mjf.length > 0 && mjfCost < S.mjfMinOrder, slsMinApplied = sls.length > 0 && slsCost < S.slsMinOrder;
+  const step = S.roundTo || 1;
+  /* each technology has its own minimum order; an order with several pays each minimum */
+  const grp = (l, c, min) => l.length ? Math.max(min, c) : 0;
+  const subtotal = Math.ceil((grp(fdm, fdmCost, S.minOrder) + grp(mjf, mjfCost, S.mjfMinOrder) + grp(sls, slsCost, S.slsMinOrder)) / step) * step;
+  const gst = subtotal * S.gstPercent / (100 + S.gstPercent);
+  const freeFrom = mjf.length || sls.length ? S.freeShippingFromMjf : S.freeShippingFrom;
+  const shipping = (subtotal - gst) > freeFrom ? 0 : S.shippingFee;
+  const vols = mjf.concat(sls);
+  return { ready, hours, printing, subtotal, gst, base: subtotal - gst, shipping, freeFrom, total: subtotal + shipping, minApplied: fdmMinApplied, mjfMinApplied, slsMinApplied, volume: vols.reduce((a, f) => a + mjfVolume(f) * clampQty(f.qty), 0), hasMjf: vols.length > 0 };
+}
+/* each file's share of the order price (ex-GST); shares always add up exactly to the Price line, incl. rounding and minimum order */
+const fileBase = (f, o) => {
+  if (files.length === 1) return o.base;
+  const rd = o.ready, tot = rd.reduce((a, x) => a + fileCost(x), 0) || 1, sh = x => Math.round(o.base * fileCost(x) / tot * 100) / 100;
+  return f === rd[rd.length - 1] ? Math.round((o.base - rd.slice(0, -1).reduce((a, x) => a + sh(x), 0)) * 100) / 100 : sh(f);
+};
+const fmtSize = b => b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const fmtTime = sec => { const m = Math.round(sec / 60), h = Math.floor(m / 60); return (h ? h + ' h ' : '') + (m % 60) + ' min'; };
+/* lead time by order value (₹, incl. GST, before shipping): [below this value, lead time] */
+const LEAD_TIMES = [[500, '1 day'], [1500, '1–2 days'], [3000, '2–3 days'], [5000, '3–4 days'], [7000, '4–5 days']];
+const leadTime = v => (LEAD_TIMES.find(([below]) => v < below) || [0, '6 days'])[1];
+function newOrderId() { const d = new Date(), p = n => String(n).padStart(2, '0'); const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; for (let i = 0; i < 4; i++) r += c[Math.floor(Math.random() * c.length)]; return 'PQ-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + r; }
+
+function render() {
+  queueDraft();
+  const f = curFile(), n = files.length, o = orderCalc(), has = o.ready.length > 0;
+  const bad = files.filter(x => x.status === 'bad'), rs = o.ready.map(x => x.result), rsF = o.ready.filter(x => !isVol(x)).map(x => x.result);
+
+  /* the file shown in the viewer / customise row */
+  $('fileinfo').classList.toggle('hidden', !f); $('fname').textContent = f ? f.name + ' - ' + fmtSize(f.size) : '';
+  const sz = f && f.result && f.result.single && f.result.single.size;
+  const sg = f && f.result && f.result.single, vol = sg && sg.meshVolumeCm3, tri = sg && sg.triangles;
+  $('fdims').textContent = !f ? '' : sz ? [sz.map(v => v.toFixed(1)).join(' × ') + ' mm',
+    vol ? 'Volume ' + (vol < 10 ? vol.toFixed(2) : vol.toFixed(1)) + ' cm³' : '',
+    tri ? tri.toLocaleString('en-IN') + ' triangles' : ''].filter(Boolean).join(' · ') : (f.status === 'wait' && !f.result ? 'Analysing your model…' : '');
+  renderRows(o);
+  const over = !!(f && f.status === 'bad' && f.over), err = !!(f && f.status === 'bad' && !f.over);
+  if (over) $('oversizeMsg').textContent = 'Our maximum print size is ' + (S.printer === 'A1' ? '256 × 256 × 256' : '256 × 256 × 250') + ' mm. Send us the file and we will check if we can split it or print it another way.';
+  $('oversize').classList.toggle('hidden', !over);
+  $('errbox').textContent = err ? f.err : ''; $('errbox').classList.toggle('hidden', !err);
+  $('pick').textContent = n ? '+ Add another file (' + n + '/' + MAX_FILES + ')' : '+ Add file'; $('pick').disabled = n >= MAX_FILES;
+  $('custFoot').classList.toggle('hidden', n < 2);
+  $('custOf').textContent = n > 1 ? (custNote || 'Selected: file ' + (cur + 1) + ' of ' + n + '.') : '';
+  renderPager();
+
+  /* the quote panel (all files together) */
+  if (has && !orderId) orderId = newOrderId();
+  $('o_id').textContent = has ? orderId : '–'; $('l_gst').textContent = 'GST (' + S.gstPercent + '%)';
+  $('o_lead').textContent = has ? leadTime(o.subtotal) : '–';
+  const grams = o.ready.filter(x => !isVol(x)).reduce((a, x) => a + x.result.gramsEach * clampQty(x.qty), 0);
+  $('o_time').textContent = rsF.length ? fmtTime(o.hours * 3600) : '–';
+  const fdmR = o.ready.filter(x => !isVol(x) && x.result.secondsSupport !== undefined);
+  $('supBox').hidden = !fdmR.length;
+  $('t_plain').textContent = fmtTime(fdmR.reduce((a, x) => a + x.result.secondsPlain, 0));
+  $('t_sup').textContent = fmtTime(fdmR.reduce((a, x) => a + x.result.secondsSupport, 0));
+  $('rowVol').hidden = !o.hasMjf; $('o_vol').textContent = o.hasMjf ? (o.volume < 10 ? o.volume.toFixed(2) : o.volume.toFixed(1)) + ' cm³' : '–';
+  $('o_weight').textContent = rsF.length ? (grams >= 1000 ? (grams / 1000).toFixed(2) + ' kg' : grams.toFixed(2) + ' g') : '–';
+  $('o_price').textContent = has ? inr(o.base) : '–'; $('o_gst').textContent = has ? inr(o.gst) : '–';
+  $('o_ship').textContent = has ? (o.shipping ? inr(o.shipping) : 'Free') : '–';
+  $('o_ship').title = 'Free shipping above ' + inr(o.freeFrom) + ' (price before GST); otherwise ' + inr(S.shippingFee);
+  $('o_total').textContent = has ? inr(o.total) : '–';
+  document.querySelectorAll('.spin').forEach(e => e.remove());
+  if (files.some(x => x.status === 'wait')) { const s = document.createElement('span'); s.className = 'spin'; $('o_total').appendChild(s); }
+  $('badge').innerHTML = !has ? '' : !rsF.length ? '<span class="badge exact">Priced by part volume</span>' : rsF.every(r => r.source === 'bambu') ? '<span class="badge exact">Exact · sliced with Bambu Studio</span>'
+    : rsF.some(r => r.confidence === 'low') ? '<span class="badge low">Estimated · may vary</span>' : '<span class="badge est">Estimated · ±10%</span>';
+
+  const parts = [];
+  if (n > 1 && rsF.length) parts.push(n + ' files · ' + rsF.reduce((a, r) => a + r.plates, 0) + ' plate' + (rsF.reduce((a, r) => a + r.plates, 0) > 1 ? 's' : ''));
+  else if (n === 1 && f && f.result && !isVol(f) && clampQty(f.qty) > 1 && f.result.perPlate > 1) parts.push(f.result.perPlate + ' per plate · ' + f.result.plates + ' plate' + (f.result.plates > 1 ? 's' : ''));
+  if (has && o.minApplied && n > 1) parts.push('minimum order ' + inr(S.minOrder) + ' applied');
+  if (has && o.mjfMinApplied) parts.push('MJF minimum order ' + inr(S.mjfMinOrder) + ' applied');
+  if (has && o.slsMinApplied) parts.push('SLS minimum order ' + inr(S.slsMinOrder) + ' applied');
+  $('plates').textContent = parts.join(' · ');
+
+  const lines = [];
+  if (bad.length) lines.push(bad.length + (bad.length > 1 ? ' files need' : ' file needs') + ' attention (marked in red). Delete them or request a manual quote to continue.');
+  if (has && o.hours > S.maxHours) lines.push('This is a very long print. Please request a review for a firm price.');
+  else if (rsF.some(r => r.confidence === 'low')) lines.push('Estimated · may vary — request a review for a firm price.');
+  $('lowwarn').textContent = lines.join('\n'); $('lowwarn').classList.toggle('hidden', !lines.length);
+  const b = f && f.result && f.result.single && f.result.single.breakdown;
+  $('tipBreak').textContent = b && !isVol(f) && f.result.source === 'estimate'
+    ? (n > 1 ? 'File ' + (cur + 1) + ' – time split: ' : 'Time split: ') + 'walls ' + fmtTime(b.outer + b.inner) + ', infill ' + fmtTime(b.sparse + b.solid + b.top + b.bridge) + ', other ' + fmtTime(b.first + b.overhead + b.slowdown) + ' (1 copy, before start-up)' : '';
+  $('checkoutBtn').disabled = !(n && files.every(x => x.status === 'ok' && x.result));
+
+  const ql = $('qlines'); ql.classList.add('hidden'); ql.innerHTML = '';   // per-file prices now live in the Customise rows
+  if (false) files.forEach((x, i) => {
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ql' + (i === cur ? ' on' : '');
+    const a = document.createElement('span'); a.className = 'ql-n'; a.textContent = x.name + (clampQty(x.qty) > 1 ? ' ×' + clampQty(x.qty) : '');
+    const p = document.createElement('span'); p.textContent = x.result ? inr(fileBase(x, o)) : x.status === 'bad' ? '!' : '…';
+    bt.append(a, p); bt.onclick = () => go(i); ql.appendChild(bt);
+  });
+}
+
+/* ---- events ---- */
+const rowsBox = $('custRows');
+const rowFile = el => { const r = el.closest('.cust-row'); return r ? files.find(x => String(x.id) === r.dataset.id) : null; };
+rowsBox.addEventListener('input', e => {
+  const k = e.target.dataset.k, f = rowFile(e.target); if (!k || !f) return;
+  f[k] = e.target.value;
+  if (k === 'tech') normalizeFile(f);
+  if (k === 'colour') { const o = e.target.selectedOptions[0]; e.target.parentNode.querySelector('.cdot').style.background = o.dataset.hex; }
+  if (['tech', 'material', 'quality', 'infill', 'qty'].includes(k)) requestEstimate(f, false); else render();
+});
+rowsBox.addEventListener('focusin', e => { const f = rowFile(e.target); if (f) { const i = files.indexOf(f); if (i !== cur) go(i); } });
+rowsBox.addEventListener('click', e => {
+  const d = e.target.closest('.del'); if (d) { const f = rowFile(d); if (f) removeFile(files.indexOf(f)); return; }
+  const s = e.target.closest('[data-step]');
+  if (s) { const q = s.parentNode.querySelector('.r-qty'); q.value = clampQty(clampQty(q.value) + +s.dataset.step); q.dispatchEvent(new Event('input', { bubbles: true })); }
+  const f = rowFile(e.target); if (f) { const i = files.indexOf(f); if (i !== cur) go(i); }
+});
+$('applyAll').onclick = () => {
+  const f = curFile(); if (!f) return;
+  files.forEach(x => { if (x !== f) { for (const k of ['tech', 'material', 'colour', 'quality', 'infill']) x[k] = f[k]; requestEstimate(x, false); } });
+  custNote = 'Applied to all ' + files.length + ' files (quantity is kept per file).'; clearTimeout(custNoteT);
+  custNoteT = setTimeout(() => { custNote = ''; render(); }, 4000); render();
+};
+Object.keys(fields).forEach(id => $(id).addEventListener('input', () => { readSettings(); if (id === 's_printer' || id === 's_alpha' || id === 's_beta') files.forEach(f => requestEstimate(f, false)); else render(); }));
+$('resetSettings').onclick = () => { S = { ...DEFAULTS }; try { localStorage.removeItem(KEY); } catch (e) {} loadSettingsToForm(); files.forEach(f => requestEstimate(f, false)); render(); };
+render();
+const show = id => $(id).classList.remove('hidden'), hide = id => $(id).classList.add('hidden');
+$('reviewBtn').onclick = () => show('reviewModal');
+$('manualQuoteBtn').onclick = () => show('reviewModal');
+const wc = s => (s.trim().match(/\S+/g) || []).length;
+$('orderNotes').addEventListener('input', () => { $('notesCount').textContent = wc($('orderNotes').value) + ' / 50 words'; syncNotesBadge(); });
+function syncNotesBadge() { $('notesBadge').classList.toggle('hidden', !$('orderNotes').value.trim() || !$('notesPanel').hidden); }
+$('notesToggle').onclick = () => { const open = $('notesPanel').hidden; $('notesPanel').hidden = !open; $('notesToggle').setAttribute('aria-expanded', open); $('notesBox').classList.toggle('open', open); syncNotesBadge(); if (open) $('orderNotes').focus(); };
+function fillCheckout() {
+  const o = orderCalc(); if (!o.ready.length) return;
+  $('co_id').textContent = orderId || '–';
+  $('co_lead').textContent = leadTime(o.subtotal);
+  $('co_total').textContent = inr(o.total);
+}
+$('checkoutBtn').onclick = () => {
+  const sb = $('coForm').querySelector('[type=submit]'); sb.disabled = false; sb.textContent = 'Place order';
+  fillCheckout();
+  const n = $('orderNotes').value.trim(); $('coNotes').textContent = n; $('coNotesWrap').classList.toggle('hidden', !n);
+  show('coModal'); show('coStep1'); hide('coStep2');
+};
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { hide('reviewModal'); hide('coModal'); });
+$('reviewForm').onsubmit = async e => {
+  e.preventDefault();
+  const fm = e.target, fd = new FormData(fm);
+  fd.delete('attachment'); for (const x of $('rv_file').files) fd.append('attachment[]', x);
+  fd.append('form-name', 'manual quote');
+  clearTimeout(draftT); await draftQ;
+  files.forEach(f => fd.append('models[]', f.file, f.name));
+  if (files.length) fd.append('specs', JSON.stringify(specList()));
+  try { const r = await fetch('api/form.php', { method: 'POST', body: fd }); if (!r.ok) throw new Error((await r.json()).error); fm.reset(); draftCode = draftKey = ''; draftSent = JSON.stringify(specList()) + draftTotal(); show('reviewDone'); }
+  catch (err) { alert(err.message || 'Could not send. Please call or WhatsApp us.'); }
+};
+/* billing address: hidden while "same as shipping" is ticked; phone and email required only when shown */
+const billReq = ['b_phone', 'b_email'];
+function syncBill() { const same = $('billSame').checked; $('billFields').hidden = same; billReq.forEach(i => $(i).required = !same); }
+$('billSame').onchange = () => { syncBill(); if (!$('billSame').checked) $('b_name').focus(); };
+syncBill();
+$('coForm').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector('[type=submit]'), fd = new FormData(form);
+  if (!files.length || files.some(f => f.status !== 'ok' || !f.result)) return alert('Please wait until all files are analysed.');
+  files.forEach(f => fd.append('models[]', f.file, f.name));
+  const calc = orderCalc();
+  fd.append('specs', JSON.stringify(specList()));
+  fd.append('notes', $('orderNotes').value.trim());
+  fd.append('total', orderCalc().total.toFixed(2));
+  btn.disabled = true; btn.textContent = 'Uploading…';
+  clearTimeout(draftT); await draftQ;
+  try {
+    const r = await fetch('api/order.php', { method: 'POST', body: fd }), j = await r.json();
+    if (!r.ok || !j.code) throw new Error(j.error);
+    $('co_id').textContent = j.code; $('o_id').textContent = j.code;
+    $('coResult').textContent = 'Order ' + j.code + ' received. We will contact you about payment.';
+    draftCode = draftKey = ''; draftSent = JSON.stringify(specList()) + draftTotal(); hide('coStep1'); show('coStep2'); btn.textContent = 'Order placed';
+  } catch (err) {
+    alert(err.message && !/JSON|fetch/i.test(err.message) ? err.message : 'Could not place the order. Please try again.');
+    btn.disabled = false; btn.textContent = 'Place order';
+  }
+};
+</script>
+
+
+<script>
+window.pqToast=function(name){var m=document.getElementById('uploadMsg');if(!m)return;m.innerHTML='✓ <b></b> received. Now choose your material, quality and infill to see your price.';m.querySelector('b').textContent=name;m.classList.remove('hidden');clearTimeout(window.__pqt);window.__pqt=setTimeout(function(){m.classList.add('hidden')},6000)};
+</script>
+<script>
+(function(){
+var inp=document.getElementById('file');
+/* capture at document level so the 3D viewer (pointer capture / canvas) can never swallow the click */
+document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('#goDrop'))e.stopPropagation()},true);
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#goDrop')){e.preventDefault();e.stopPropagation();inp.click()}},true);
+})();
+</script>
+<script>
+/* a file dropped on the home page arrives here through IndexedDB; ?#manual opens the manual-quote form */
+window.addEventListener('load',function(){
+ function take(){return new Promise(function(res){try{var r=indexedDB.open('pq-handoff',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('f')};
+  r.onerror=function(){res(null)};
+  r.onsuccess=function(){var db=r.result,tx=db.transaction('f','readwrite'),st=tx.objectStore('f'),g=st.get('pending');
+   g.onsuccess=function(){var v=g.result;st.delete('pending');tx.oncomplete=function(){db.close();res(v||null)}};g.onerror=function(){res(null)}};
+ }catch(e){res(null)}})}
+ take().then(function(f){
+  var fl=Array.isArray(f)?f:(f?[f]:[]);
+  if(fl.length){try{var dt=new DataTransfer();fl.forEach(function(x){dt.items.add(x)});var inp=document.getElementById('file');inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}}
+  if(location.hash==='#manual'){var b=document.getElementById('manualQuoteBtn');b&&b.click()}
+ });
+});
+</script>
+<script src="site.js?v=7c"></script>
+<details class="getq-wrap"><summary class="getq">Get Quote</summary><div class="getq-menu"><a href="quote.html#dropArea" data-q="instant"><i class="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></i><span><b>Instant quote</b><small>Upload your 3D file</small></span></a><a href="contact.html" data-q="manual"><i class="o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></i><span><b>Manual quote</b><small>Send us your requirements</small></span></a><a href="https://wa.me/917094990033" target="_blank" rel="noopener"><i class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1112 20a8 8 0 01-4-1.100zM9 9c0 3 3 6 6 6l1-1.500-2-1-1 .800c-1-.400-1.900-1.300-2.300-2.300l.800-1-1-2z"/></svg></i><span><b>WhatsApp</b><small>7094 99 00 33</small></span></a></div></details>
+</body></html>
