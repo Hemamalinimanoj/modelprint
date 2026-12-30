@@ -12,12 +12,15 @@ lock, cache = threading.Lock(), {}
 def slice_model(data, ext, quality, infill, material):
     with tempfile.TemporaryDirectory() as d:
         model = f'{d}/model.{ext}'
-        open(model, 'wb').write(data)
-        p = json.load(open(f'{PROFILES}/process_{quality}.json'))
+        with open(model, 'wb') as f:
+            f.write(data)
+        with open(f'{PROFILES}/process_{quality}.json') as f:
+            p = json.load(f)
         p['sparse_infill_density'] = f'{infill}%'
         if infill == 100: p['sparse_infill_pattern'] = 'zig-zag'
         p['curr_bed_type'] = 'Textured PEI Plate'
-        json.dump(p, open(f'{d}/process.json', 'w'))
+        with open(f'{d}/process.json', 'w') as f:
+            json.dump(p, f)
         env = dict(os.environ, LD_LIBRARY_PATH=APP + '/bin', HOME=d)
         subprocess.run(['xvfb-run', '-a', APP + '/bin/bambu-studio',
                         '--load-settings', f'{PROFILES}/machine.json;{d}/process.json',
@@ -25,7 +28,8 @@ def slice_model(data, ext, quality, infill, material):
                         '--curr-bed-type', 'Textured PEI Plate', '--slice', '0',
                         '--outputdir', d, '--export-3mf', 'out.3mf', model],
                        env=env, capture_output=True, timeout=570)
-        info = zipfile.ZipFile(f'{d}/out.3mf').read('Metadata/slice_info.config').decode()
+        with zipfile.ZipFile(f'{d}/out.3mf') as z:
+            info = z.read('Metadata/slice_info.config').decode()
         return {'seconds': int(re.search(r'"prediction" value="(\d+)"', info)[1]),
                 'grams': float(re.search(r'"weight" value="([\d.]+)"', info)[1])}
 
@@ -34,6 +38,9 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(obj).encode()
         self.send_response(code); self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+
+    def do_GET(self):
+        self.reply(200, {'status': 'modelprint API is running'})
 
     def do_POST(self):
         u = urlparse(self.path)
@@ -52,7 +59,10 @@ class Handler(BaseHTTPRequestHandler):
                 if k not in cache: cache[k] = slice_model(data, ext, q, int(inf), m)
             self.reply(200, cache[k])
         except Exception as e:
-            print('slice failed:', e, flush=True)
-            self.reply(422, {'error': 'Bambu Studio could not slice this model'})
+            print('slice failed:', repr(e), flush=True)
+            self.reply(500, {'error': 'slice failed'})
 
-ThreadingHTTPServer(('0.0.0.0', int(os.environ.get('PORT', 8090))), Handler).serve_forever()
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 8000))
+    ThreadingHTTPServer(('0.0.0.0', port), Handler).serve_forever()
+  
